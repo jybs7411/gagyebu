@@ -3,6 +3,15 @@ const GD_SHEET = '';
 const GD = { FOLDER: '우리집 가계부 동기화', S: 'Google Drive', dir: '', mine: [], old: [], seen: '', sync: null, code: '', on: true, box: null };
 async function gdCall(tool, input) { return mcpObj((await S.mcp.callTool(GD.S, tool, input, { cache: false })).payload) || {}; }
 async function gdList(query) { const out = []; let tok = ''; for (let i = 0; i < 4; i++) { const q = { query, excludeContentSnippets: true, pageSize: 50, orderBy: 'modifiedTime desc' }; if (tok) q.pageToken = tok; const r = await gdCall('search_files', q); out.push(...(r.files || [])); tok = r.nextPageToken || ''; if (!tok) break; } return out; }
+/* a gzip file in base64 always starts with H4sI. It is looked for anywhere in the reply, because the connector wraps files differently for a page */
+function gdFind(o, n) {
+  if (o == null || n > 12) return null;
+  if (typeof o === 'string') { const s = o.trim(); if (/^H4sI[A-Za-z0-9+\/=_\-\s]+$/.test(s)) return s; if (/^[\[{"]/.test(s)) { try { return gdFind(JSON.parse(s), n + 1); } catch (e) { const m = s.match(/"(H4sI[A-Za-z0-9+\/=_\-]+)"/); return m ? m[1] : null; } } return null; }
+  if (typeof o === 'object') for (const k of Object.keys(o)) { const r = gdFind(o[k], n + 1); if (r) return r; }
+  return null;
+}
+/* only the outline of an unknown reply, never its content */
+const gdShape = (o, n) => o == null ? 'null' : typeof o === 'string' ? 'text' + o.length : typeof o !== 'object' ? typeof o : n > 5 ? '…' : Array.isArray(o) ? '[' + o.slice(0, 3).map(x => gdShape(x, n + 1)).join() + ']' : '{' + Object.keys(o).slice(0, 8).map(k => k + ':' + gdShape(o[k], n + 1)).join() + '}';
 async function gdDir() {
   if (GD.dir) return GD.dir;
   const f = (await gdList(`title = '${GD.FOLDER}' and mimeType = 'application/vnd.google-apps.folder' and owner = 'me'`)).sort((a, b) => a.createdTime < b.createdTime ? -1 : 1)[0];
@@ -23,9 +32,9 @@ function gdStart() {
     async apply(docs) { const r = await Promise.all(Object.keys(docs).map(p => Store.write(p, docs[p]))); if (!r.every(Boolean)) throw new Error('드라이브에서 온 기록을 저장하지 못했습니다.'); },
     has: () => GD.mine.length > 0,
     async read() {
-      const l = (await gdList(`parentId = '${await gdDir()}' and title contains 'gagyebu'`)).filter(f => /^gagyebu-(pc|phone|claude).*\.gz$/.test(f.title) && !f.trashed);
+      GD.readErr = ''; const l = (await gdList(`parentId = '${await gdDir()}' and title contains 'gagyebu'`)).filter(f => /^gagyebu-(pc|phone|claude).*\.gz$/.test(f.title) && !f.trashed);
       GD.mine = l.filter(f => f.title.startsWith('gagyebu-claude')); GD.old = GD.mine.slice(); const out = [];
-      for (const f of l) if (!f.title.startsWith('gagyebu-claude') && +f.fileSize > 0) { const r = await S.mcp.callTool(GD.S, 'download_file_content', { fileId: f.id }, { cache: false }); const x = (r.content || []).find(c => c && c.resource && c.resource.blob); const b = x ? x.resource.blob : findB64(r, 0); if (b) out.push({ name: f.title, b64: b }); else if (+f.fileSize > 400) throw new Error(f.title + ' 파일의 내용을 받지 못했습니다.'); }
+      for (const f of l) if (!f.title.startsWith('gagyebu-claude') && +f.fileSize > 0) { const r = await S.mcp.callTool(GD.S, 'download_file_content', { fileId: f.id }, { cache: false }); const b = gdFind(r, 0); if (b) out.push({ name: f.title, b64: b }); else if (+f.fileSize > 400) GD.readErr = f.title + ' 파일의 내용을 받지 못했습니다. (' + gdShape(r, 0).slice(0, 300) + ')'; }
       return out;
     },
     /* the connector cannot overwrite a file, so a new one is added and the previous ones go to the trash */
@@ -42,7 +51,7 @@ function gdStart() {
 }
 async function gdRun(manual) {
   if (!GD.sync || GD.sync.st.busy && !manual) return; while (GD.sync.st.busy) await new Promise(r => setTimeout(r, 150)); if (S.view === 'set') { render._keepScroll = true; setTimeout(() => { if (!S.sheet) { render._keepScroll = true; render(); } }, 0); }
-  try { const n = await GD.sync.run(); GD.code = ''; if (n) toast(`드라이브에서 바뀐 기록 ${n}건을 받았습니다.`); else if (manual) toast(GD.sync.st.hold ? '확인이 필요합니다.' : '드라이브와 맞췄습니다.'); }
+  try { const n = await GD.sync.run(); GD.code = ''; if (GD.readErr) { GD.sync.st.err = GD.readErr; if (manual) toast(GD.readErr); } else if (n) toast(`드라이브에서 바뀐 기록 ${n}건을 받았습니다.`); else if (manual) toast(GD.sync.st.hold ? '확인이 필요합니다.' : '드라이브와 맞췄습니다.'); }
   catch (e) { GD.code = (e && e.code) || ''; if (GD.code === 'server_unavailable' || GD.code === 'upstream_error') GD.code = ''; if (manual) toast(gdErr()); }
   if (S.view === 'set' && !S.sheet) { render._keepScroll = true; render(); }
 }
