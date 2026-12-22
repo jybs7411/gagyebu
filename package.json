@@ -1,0 +1,61 @@
+{
+  "name": "gagyebu",
+  "version": "1.2.0",
+  "private": true,
+  "description": "우리집 가계부 — Windows · Android",
+  "scripts": {
+    "page": "python3 build.py",
+    "test": "node test/unit.js"
+  },
+  "devDependencies": {
+    "electron-builder": "26.18.0",
+    "jsqr": "^1.4.0",
+    "pdfjs-dist": "3.11.174",
+    "qrcode-generator": "^2.0.4",
+    "xlsx": "0.18.5"
+  },
+  "build": {
+    "appId": "de.jukwang.gagyebu",
+    "productName": "Gagyebu",
+    "electronVersion": "45.8.2",
+    "directories": {
+      "app": "pc",
+      "output": "dist"
+    },
+    "files": [
+      "**/*"
+    ],
+    "electronLanguages": [
+      "ko",
+      "de",
+      "en-US"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "pc/icon.ico",
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "우리집 가계부",
+      "artifactName": "Gagyebu-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "jybs7411",
+        "repo": "gagyebu"
+      }
+    ]
+  }
+}

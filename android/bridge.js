@@ -1,0 +1,4 @@
+(function () { let n = 0; const w = {}; window.GBCB = (id, ok, v, code) => { const p = w[id]; delete w[id]; if (p) ok ? p[0](v) : p[1](Object.assign(new Error(v), { code })); };
+const call = (name, ...a) => new Promise((r, j) => { const id = 'c' + (++n); w[id] = [r, j]; window.GBAndroid.call(id, name, JSON.stringify(a.map(x => x === undefined ? null : x))); });
+const api = { platform: 'android' }; for (const k of ['docPut', 'secretsLoad', 'secretsPut', 'auth', 'openExternal', 'save', 'speech', 'lan', 'discover', 'blobGet', 'blobPut', 'driveGet', 'drivePut', 'updInstall']) api[k] = (...a) => call(k, ...a);
+api.docsLoad = () => call('docsLoad').then(JSON.parse); api.updCheck = () => call('updCheck').then(JSON.parse); api.drivePick = () => call('drivePick').then(JSON.parse); api.http = o => call('http', o).then(JSON.parse); window.GBNative = api; })();

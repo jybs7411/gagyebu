@@ -1,0 +1,11 @@
+{
+  "name": "gagyebu",
+  "productName": "Gagyebu",
+  "version": "1.2.0",
+  "description": "우리집 가계부",
+  "main": "main.js",
+  "author": "jybs7411",
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
+}
