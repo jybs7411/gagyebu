@@ -20,12 +20,13 @@ v=re.search(r'<footer class="ver"[\s\S]*?</footer>',h).group(0); h=h.replace(v,'
 h=re.sub(r'<button class="btn" data-act="shopGmail"[^\n]*</button>\n','',h,1); assert 'data-act="shopGmail"' not in h
 # Drive: the app has its own screen and adapter for it
 a=h.index('/* ---------- Google Drive sync with the PC and phone apps'); b=h.index('render();\nStore.init();\nwindow.__gb'); h=h[:a]+h[b:]; rep('    ${gdPanel()}\n','')
-css=open(R+'src/gbx.css').read(); csp='<meta http-equiv="Content-Security-Policy" content="default-src \'self\' data: blob:; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' blob:; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src \'self\' data: blob: https:; connect-src \'self\' blob: data:; worker-src \'self\' blob:; object-src \'none\'; base-uri \'none\'; form-action \'none\'">'
+css=open(R+'src/gbx.css').read(); csp='<meta http-equiv="Content-Security-Policy" content="default-src \'self\' data: blob:; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' blob:; style-src \'self\' \'unsafe-inline\'; font-src \'self\' data:; img-src \'self\' data: blob: https:; connect-src \'self\' blob: data:; worker-src \'self\' blob:; object-src \'none\'; base-uri \'none\'; form-action \'none\'">'
 rep('<!doctype html><html><head><meta charset=utf8>','<!doctype html><html lang="ko"><head><meta charset=utf8>'+csp+'<script>window.GB_VERSION="'+V+'"</script><script src="lib/shim.js"></script>')
 i=h.rindex('</script>')+9; h=h[:i]+'\n<style>'+css+'</style><script src="lib/jsqr.js"></script><script src="lib/qr.js"></script><script src="lib/gbx.js"></script>'+h[i:]
+rep('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">','<style>@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-display:swap;src:url(lib/pretendard.woff2) format("woff2")}</style>')
 W=R+'www/'; shutil.rmtree(W,ignore_errors=True); os.makedirs(W+'lib'); open(W+'index.html','w',encoding='utf8').write(h)
 M=R+'node_modules/'
-for s,d in [(R+'src/shim.js','shim.js'),(R+'src/gbx.js','gbx.js'),(M+'xlsx/dist/xlsx.full.min.js','xlsx.js'),(M+'pdfjs-dist/build/pdf.min.js','pdf.js'),(M+'pdfjs-dist/build/pdf.worker.min.js','pdf.worker.js'),(M+'jsqr/dist/jsQR.js','jsqr.js')]: shutil.copy(s,W+'lib/'+d)
+for s,d in [(R+'src/shim.js','shim.js'),(R+'src/gbx.js','gbx.js'),(M+'xlsx/dist/xlsx.full.min.js','xlsx.js'),(M+'pdfjs-dist/build/pdf.min.js','pdf.js'),(M+'pdfjs-dist/build/pdf.worker.min.js','pdf.worker.js'),(M+'jsqr/dist/jsQR.js','jsqr.js'),(M+'pretendard/dist/web/variable/woff2/PretendardVariable.woff2','pretendard.woff2')]: shutil.copy(s,W+'lib/'+d)
 P=json.load(open(R+'pc/package.json',encoding='utf8')); P['version']=V; json.dump(P,open(R+'pc/package.json','w',encoding='utf8'),ensure_ascii=False,indent=2)
 shutil.rmtree(R+'pc/www',ignore_errors=True); PC=R+'pc/www'
 import glob; q=[p for p in glob.glob(M+'qrcode-generator/dist/*') ]

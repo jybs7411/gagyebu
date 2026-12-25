@@ -38,14 +38,14 @@ public class MainActivity extends Activity {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
-    web = new WebView(this); setContentView(web);
+    web = new WebView(this); setContentView(web); getWindow().getDecorView().setSystemUiVisibility(0x2000 | 0x10); /* dark icons on the light status and navigation bars */
     WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setSupportMultipleWindows(false);
     web.addJavascriptInterface(new Bridge(), "GBAndroid");
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         Uri u = r.getUrl(); if (!HOST.equals(u.getHost())) return null;
         String p = u.getPath() == null ? "" : u.getPath().replaceFirst("^/", "");
-        try { if (p.contains("..")) throw new IOException(); String m = p.endsWith(".html") ? "text/html" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".png") ? "image/png" : "application/octet-stream"; return new WebResourceResponse(m, "utf-8", getAssets().open("www/" + p)); }
+        try { if (p.contains("..")) throw new IOException(); String m = p.endsWith(".html") ? "text/html" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".png") ? "image/png" : p.endsWith(".woff2") ? "font/woff2" : "application/octet-stream"; return new WebResourceResponse(m, "utf-8", getAssets().open("www/" + p)); }
         catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0])); }
       }
       public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { Uri u = r.getUrl(); if (HOST.equals(u.getHost())) return false; if (r.isForMainFrame()) view(u); return true; }

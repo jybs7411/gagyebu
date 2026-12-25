@@ -1,10 +1,13 @@
 # BRIEF: 우리집 가계부 — PC·Android 앱
-마지막 갱신: 2026-12-22 / Opus 5.6
+마지막 갱신: 2026-12-25 / Opus 5.6
 ## 목표
 Claude 아티팩트 "우리집 가계부"를 Windows·Android 앱으로. PC는 PC의 AI, 폰은 Gemini 무료 API, 거래는 Enable Banking으로 자동 기록.
 ## 현재 상태
 - 완료: 1.2.0, 가짜 은행으로 한 논리 테스트 44개, Linux에서 Electron 본체 테스트
 - 남음(실물 확인): Windows 실행, 휴대폰 실행, 실제 은행 로그인, 카드사 지원 여부, PC AI 호출
+- 1.3.0 / v24: 새 디자인. 글꼴 Pretendard(앱에는 넣어 둠), 분류 아이콘(Lucide), 이번 달 카드(monthCard), 폰 하단 + 버튼, 통계 탭(STAT), 접히는 설정(foldPanels, 제목으로 구분하므로 새 패널은 FOLDS에 한 줄 추가), 빠른 분류(quickCats)
+- 새 스타일은 `<style id="v24-css">` 한 곳. 화면 수정은 `web/v22.html`과 `web/page.html`에 똑같이 한다
+- `test/ui.js` 새 조작을 네 가지 폭에서 눌러 봄, `test/shoot.js` 전체 화면 찍기
 ## 구조
 - `web/orig.html` 아티팩트 원본 → `build.py`가 일부만 고쳐 `www/`로. 화면 코드는 PC·폰 공용
 - `src/shim.js` window.claude(db·sample·downloads)를 기기 저장소·AI로 대신함

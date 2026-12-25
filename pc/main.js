@@ -142,7 +142,7 @@ function open() {
 }
 app.on('second-instance', show); app.on('before-quit', () => { quitting = true; });
 app.whenReady().then(() => {
-  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png' };
+  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2' };
   protocol.handle('gagyebu', async q => { const u = new URL(q.url); const f = path.normalize(path.join(WWW, decodeURIComponent(u.pathname))); if (u.host !== 'app' || !f.startsWith(WWW + path.sep) || !fs.existsSync(f)) return new Response('', { status: 404 }); return new Response(fs.readFileSync(f), { headers: { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' } }); });
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: '편집', submenu: [{ role: 'undo' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] }, { label: '보기', submenu: [{ role: 'reload' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { role: 'toggleDevTools' }] }]));
   try { tray = new Tray(path.join(__dirname, 'tray.png')); tray.setToolTip('우리집 가계부'); tray.setContextMenu(Menu.buildFromTemplate([{ label: '열기', click: show }, { label: '끝내기', click: () => { quitting = true; app.quit(); } }])); tray.on('click', show); } catch (e) { tray = null; }
